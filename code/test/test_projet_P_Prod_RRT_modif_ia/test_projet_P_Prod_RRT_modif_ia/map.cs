@@ -6,6 +6,21 @@ namespace test_projet_P_Prod_RRT_modif_ia
 {
     public partial class map : Form
     {
+        private const int TAILLESCREENX = 1500;
+        private const int TAILLESCREENY = 800;
+
+        private const int TAILLEMAPX = 3000;
+        private const int TAILLEMAPY = 800;
+
+        private const int LOCABUTTON1_X = 300;
+        private const int LOCABUTTON1_Y = 700;
+
+        private const int NBCASESX = 10;
+        private const int NBCASESY = 20;
+        
+        private int taillecasesX;
+        private int taillecasesY;
+        
         // Variables pour suivre l'état de la souris
         private bool isPanning = false;
         private Point mouseStartPos;
@@ -22,9 +37,6 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private Label label1 = new Label();
         private Panel shadow_button = new Panel();
 
-        private const int LOCABUTTON1_X = 300;
-        private const int LOCABUTTON1_Y = 700;
-
         public map()
         {
             InitializeComponent();
@@ -33,6 +45,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            this.ClientSize = new System.Drawing.Size(TAILLESCREENX, TAILLESCREENY);
             shadow_button.Size = new Size(100, 100);
             shadow_button.BackColor = Color.FromArgb(128, Color.White); // Semi-transparent
 
@@ -46,6 +59,14 @@ namespace test_projet_P_Prod_RRT_modif_ia
             buttontest.Location = new Point(LOCABUTTON1_X, LOCABUTTON1_Y);
             buttontest.MouseDown += Button_pressed;
             this.Controls.Add(buttontest);
+
+            GenerationCases();
+        }
+
+        private void GenerationCases()
+        {
+            taillecasesX = TAILLEMAPX / NBCASESX;
+            taillecasesY = TAILLEMAPY / NBCASESY;
         }
 
         // 1. Gestion du clic de la souris sur la form
@@ -80,7 +101,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
             else if (orderfromtower)
             {
                 Point clientCursorPos = this.PointToClient(Cursor.Position);
-                shadow_button.Location = new Point(clientCursorPos.X - (shadow_button.Width / 2), clientCursorPos.Y - (shadow_button.Height / 2));
+                shadow_button.Location = new Point(clientCursorPos.X - (clientCursorPos.X - (shadow_button.Width / 2)) % taillecasesX,clientCursorPos.Y - (clientCursorPos.Y - (shadow_button.Height / 2)) % taillecasesY);
             }
         }
 
@@ -114,14 +135,14 @@ namespace test_projet_P_Prod_RRT_modif_ia
             if (orderfromtower)
             {
                 // Si on place une tour, on garde le fond statique à sa dernière position
-                g.FillRectangle(Brushes.DarkGreen, currentlocation_X, currentlocation_Y, 800, 600);
+                g.FillRectangle(Brushes.DarkGreen, currentlocation_X, currentlocation_Y, TAILLEMAPX, TAILLEMAPY);
             }
             else
             {
                 currentlocation_X = mapOffsetX + 50;
                 currentlocation_Y = mapOffsetY + 50;
 
-                g.FillRectangle(Brushes.DarkGreen, currentlocation_X, currentlocation_Y, 800, 600);
+                g.FillRectangle(Brushes.DarkGreen, currentlocation_X, currentlocation_Y, TAILLEMAPX, TAILLEMAPY);
 
                 label1.Text = Convert.ToString("X : " + mapOffsetX + "  Y : " + mapOffsetY);
                 label1.Location = new Point(10, 10);
