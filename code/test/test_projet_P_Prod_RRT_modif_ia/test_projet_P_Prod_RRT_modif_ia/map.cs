@@ -15,11 +15,11 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private const int LOCABUTTON1_X = 300;
         private const int LOCABUTTON1_Y = 700;
 
-        private const int NBCASESX = 10;
-        private const int NBCASESY = 20;
+        private int nbCasesX;
+        private int nbCasesY;
         
-        private int taillecasesX;
-        private int taillecasesY;
+        private const int TAILLECASESX = 100;
+        private const int TAILLECASESY = 100;
         
         // Variables pour suivre l'état de la souris
         private bool isPanning = false;
@@ -46,7 +46,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private void Form1_Load(object sender, EventArgs e)
         {
             this.ClientSize = new System.Drawing.Size(TAILLESCREENX, TAILLESCREENY);
-            shadow_button.Size = new Size(100, 100);
+            shadow_button.Size = new Size(TAILLECASESX, TAILLECASESY);
             shadow_button.BackColor = Color.FromArgb(128, Color.White); // Semi-transparent
 
             // TRÈS IMPORTANT : Désactive le panel de l'ombre pour qu'il ne bloque pas la souris
@@ -59,15 +59,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
             buttontest.Location = new Point(LOCABUTTON1_X, LOCABUTTON1_Y);
             buttontest.MouseDown += Button_pressed;
             this.Controls.Add(buttontest);
-
-            GenerationCases();
         }
 
-        private void GenerationCases()
-        {
-            taillecasesX = TAILLEMAPX / NBCASESX;
-            taillecasesY = TAILLEMAPY / NBCASESY;
-        }
+        
 
         // 1. Gestion du clic de la souris sur la form
         protected override void OnMouseDown(MouseEventArgs e)
@@ -101,7 +95,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
             else if (orderfromtower)
             {
                 Point clientCursorPos = this.PointToClient(Cursor.Position);
-                shadow_button.Location = new Point(clientCursorPos.X - (clientCursorPos.X - (shadow_button.Width / 2)) % taillecasesX,clientCursorPos.Y - (clientCursorPos.Y - (shadow_button.Height / 2)) % taillecasesY);
+                double casecursX = clientCursorPos.X / TAILLECASESX;
+                double casecursY = clientCursorPos.Y / TAILLECASESY;
+                shadow_button.Location = new Point(Convert.ToInt32(Math.Floor(casecursX)) * TAILLECASESX,Convert.ToInt32(Math.Floor(casecursY)) * TAILLECASESY);
             }
         }
 
