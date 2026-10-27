@@ -148,7 +148,12 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 // Si on était en train de placer une tour, on valide le dépôt au relâchement
                 if (orderfromtower)
                 {
-                    if (shadow_button.Location.X < mapOffsetX || shadow_button.Location.Y < mapOffsetY)
+                    if (shadow_button.Location.X < mapOffsetX || shadow_button.Location.Y < mapOffsetY || shadow_button.Location.X > mapOffsetX + TAILLEMAPX - 1 || shadow_button.Location.Y > mapOffsetY + TAILLEMAPY - 1)
+                    {
+                        this.Controls.Remove(shadow_button);
+                        orderfromtower = false;
+                    }
+                    else
                     {
                         Towers towers = new Towers(4, 5, 3, TAILLECASESX, TAILLECASESY);
                         towers.Tower.Location = shadow_button.Location;
