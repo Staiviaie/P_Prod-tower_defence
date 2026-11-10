@@ -10,27 +10,26 @@ namespace test_projet_P_Prod_RRT_modif_ia
 {
     public class Towers
     {
-        public Panel Tower;
-
-        private int _range;
+        public int _range{get; private set;}
         private int _degat;
-        private int width;
-        private int height;
-        public int cooldown;
+        public int width {get; private set;}
+        public int height {get; private set; }
+        public int posX {get; set;}
+        public int posY {get; set;}
+        public int cooldown { get; set; }
 
         public Towers(int range, int degat, int cooldown, int width, int height)
         {
-            this.Tower = new Panel();
             this._range = range;
             this._degat = degat;
             this.cooldown = cooldown;
             this.width = width;
             this.height = height;
-            Tower.Size = new System.Drawing.Size(width, height);
         }
 
         public bool TowerShoot(Enemy enemy)
         {
+            cooldown = 50;
             bool isDead = enemy.GetHit(_degat);
             if (isDead)
             {

@@ -15,25 +15,18 @@ namespace test_projet_P_Prod_RRT_modif_ia
     {
         public int hp {get; private set;}
         int speed;
-        int posX;
-        int posY;
-        public Panel EnemyPanel { get; private set; }
-        string currentDirectory = Directory.GetCurrentDirectory();
+        public int posX;
+        public int posY;
 
         public Enemy(int hp, int speed)
         {
-            EnemyPanel = new Panel();
-            EnemyPanel.BackgroundImage = Image.FromFile(currentDirectory + "\\Ressources\\EnemyType1.png");
-            EnemyPanel.BackColor = Color.Transparent;
-            EnemyPanel.Location = new Point(20, 20);
-            EnemyPanel.Size = new Size(48, 48);
             this.hp = hp;
             this.speed = speed;
         }
         
         public void Move()
         {
-            
+            posX += speed;
         }
         public bool GetHit(int damage)
         {
