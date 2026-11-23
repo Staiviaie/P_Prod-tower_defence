@@ -6,12 +6,14 @@ using System.Threading.Tasks;
 
 namespace test_projet_P_Prod_RRT_modif_ia.Helper
 {
+    
     internal static  class Random_helper
     {
+        private static Random _random = new Random();
         public static int Random(int min, int max)
         {
-            Random random = new Random();
-            return random.Next(min, max);
+            
+            return _random.Next(min, max);
         }
     }
 }

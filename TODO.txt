@@ -1,15 +1,8 @@
 Enemy :
-	- movement						1
-	- in path						1
+	- in path						1 (idea : list de direction suivant les maps. crée enemy, give offset (deja, mais a enregistrer) et apres enemy 								deplace via valeur de la liste. pour savoir si deplacement complet, variable "deplacement a faire" = valeur de 									la liste 
 Tower :
 	- skin							2
-	- multiple						2
-	- shoot animations					4
-	- diffrent type of shooting				2
 Map :
 	- difficulty 2						3
 	- path							1
-	- add all bad spot for tower (list bad point working)	3
-Main :
-	- multi thread handeling				1
-	- optimisation of the map				4
+	- add all bad spot for tower (list bad point working)	3 

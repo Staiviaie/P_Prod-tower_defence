@@ -13,33 +13,22 @@ namespace test_projet_P_Prod_RRT_modif_ia
 {
     public class Enemy
     {
-        public int hp {get; private set;}
-        int speed;
+        public int hp {get; set;}
+        public int speed;
         public int posX;
         public int posY;
+        public int type { get; private set; }
 
-        public Enemy(int hp, int speed)
+        public Enemy(int hp, int speed, int type)
         {
             this.hp = hp;
             this.speed = speed;
+            this.type = type;
         }
-        
         public void Move()
         {
+            //TODO move path (random + up down depending position etc..)
             posX += speed;
         }
-        public bool GetHit(int damage)
-        {
-            hp -= damage;
-            if (hp <= 0)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
-        }
-        
     }
 }

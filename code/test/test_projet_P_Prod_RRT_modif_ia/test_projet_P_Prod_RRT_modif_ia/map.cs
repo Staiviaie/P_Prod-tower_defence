@@ -7,6 +7,7 @@ using System.Reflection;
 using test_projet_P_Prod_RRT_modif_ia.Properties;
 using System.Runtime.Versioning;
 using System.Diagnostics;
+using test_projet_P_Prod_RRT_modif_ia.Helper;
 
 namespace test_projet_P_Prod_RRT_modif_ia
 {
@@ -21,6 +22,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private const int TAILLECASESX = 100;
         private const int TAILLECASESY = 100;
         
+        
         // Variables pour suivre l'état de la souris
         private bool isPanning = false;
         private Point mouseStartPos;
@@ -30,19 +32,33 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private int mapOffsetY;
 
         private bool orderfromtower = false;
-        private bool DrawEnemy = false;
         private bool Lost = false;
+        private bool ShadowBEnable = false;
+        private bool destroy = false;
 
         private int currentlocation_X;
         private int currentlocation_Y;
+        private int shadowButtonLocationX;
+        private int shadowButtonLocationY;
+        private int executeTick;
+        private int tailleMapX = Resources.difficultée_3.Width;
+        private int tailleMapY = Resources.difficultée_3.Height;
+        private int tailleEnemyX = Resources.Enemy_3.Width;
+        private int tailleEnemyY = Resources.Enemy_3.Height;
+
+        private int nbEnemy1 = 100;
+        private int nbEnemy2 = 60;
+        private int nbEnemy3 = 40;
+        int chances = 20;
+        int orderingButton = 0;
 
         private double casecursX;
         private double casecursY;
 
-        private Button buttontour = new Button();
-        private Button buttontestEnemy = new Button();
+        private Button buttontour1 = new Button();
+        private Button buttontour2 = new Button();
+        private Button buttonDestroy = new Button();
         private Label coordonnée = new Label();
-        private Panel shadow_button = new Panel();
 
         private Point startPath = new Point(0,Resources.difficultée_3.Height / 2);
 
@@ -50,7 +66,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         List<Enemy> allEnemy = new List<Enemy>();
         List<Towers> allTowers = new List<Towers>();
-        List<Point> badPoints = new List<Point>();
+        List<Point> badPoints = new List<Point>() {new Point(100,200), new Point(0,0), new Point(100, 100), new Point(100, 0), new Point(0, 100), new Point(0, 400), new Point(100, 400), new Point(200, 400), new Point(300, 400), new Point(300, 300), new Point(300, 500), new Point(300, 200), new Point(300, 600), new Point(300, 700), new Point(300, 100), new Point(400, 100), };
+
+        SolidBrush whiteTranspa = new SolidBrush(Color.FromArgb(128, 255, 255, 255));
 
         public map()
         {
@@ -61,65 +79,95 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private void Form1_Load(object sender, EventArgs e)
         {
             this.ClientSize = new System.Drawing.Size(TAILLESCREENX, TAILLESCREENY);
-            shadow_button.Size = new Size(TAILLECASESX, TAILLECASESY);
-            shadow_button.BackColor = Color.FromArgb(127, Color.White); // Semi-transparent
-
-            // TRÈS IMPORTANT : Désactive le panel de l'ombre pour qu'il ne bloque pas la souris
-            shadow_button.Enabled = false;
-
+            
             //Timer pour les ticks
-            gameTickTimer.Interval = 50;
+            gameTickTimer.Interval = 20; // ~60 FPS
             gameTickTimer.Tick += GameTick_Execute;
             gameTickTimer.Start();
 
             coordonnée.BackColor = Color.LightBlue;
             this.Controls.Add(coordonnée);
 
-            buttontour.Text = "Tour 1";
-            buttontour.Location = new Point(LOCABUTTON1_X, LOCABUTTON1_Y);
-            buttontour.MouseDown += Button_pressed;
-            this.Controls.Add(buttontour);
+            buttontour1.Text = "Tour 1";
+            buttontour1.Location = new Point(LOCABUTTON1_X, LOCABUTTON1_Y);
+            buttontour1.MouseDown += Button_pressed;
+            buttontour1.Tag = 1;
+            this.Controls.Add(buttontour1);
 
-            buttontestEnemy.Text = "Spawn Enemy";
-            buttontestEnemy.Location = new Point(LOCABUTTON1_X + 100, LOCABUTTON1_Y);
-            buttontestEnemy.MouseDown += Button_enemy;
-            this.Controls.Add(buttontestEnemy);
+            buttontour2.Text = "Tour 2";
+            buttontour2.Location = new Point(LOCABUTTON1_X + 100, LOCABUTTON1_Y);
+            buttontour2.MouseDown += Button_pressed;
+            buttontour2.Tag = 2;
+            this.Controls.Add(buttontour2);
 
-            badPoints.Add(new Point(100, 200));
+            buttonDestroy.Text = "Remove Tower";
+            buttonDestroy.Location = new Point(LOCABUTTON1_X + 200, LOCABUTTON1_Y);
+            buttonDestroy.MouseDown += Button_pressed;
+            buttonDestroy.Tag = 3;
+            this.Controls.Add(buttonDestroy);
         }
 
         private void GameTick_Execute(object sender, EventArgs e)
         {
-            foreach (Towers towers in allTowers)
+            if (executeTick >= 3)
             {
-                if (towers.cooldown == 0)
+                foreach (Towers towers in allTowers)
                 {
-                    TowerChoose(towers);
+                    if (towers.currentcooldown <= 0)
+                    {
+                        TowerChoose(towers);
+                    }
+                    else
+                    {
+                        towers.currentcooldown--;
+                    }
+                }
+
+                foreach (Enemy enemy in allEnemy)
+                {
+                    enemy.Move();
+                    if (enemy.posX > tailleMapX)
+                    {
+                        Lost = true;
+                    }
+                }
+                executeTick = 0;
+
+                
+                switch(Random_helper.Random(0, chances))
+                {
+                    case 1:
+                        if (nbEnemy1 != 0)
+                        { NewEnemy(1); nbEnemy1--; }
+                        break;
+                    case 2:
+                        if(nbEnemy2 != 0)
+                        { NewEnemy(2); nbEnemy2--;}
+                        break;
+                    case 3:
+                        if (nbEnemy3 != 0)
+                        { NewEnemy(3); nbEnemy3--; }
+                        break;
+                }
+                if(nbEnemy1 + nbEnemy2  + nbEnemy3 < 100 && nbEnemy1 + nbEnemy2 + nbEnemy3 > 40)
+                {
+                    chances = 4;
                 }
                 else
                 {
-                    if (towers.cooldown > 0)
-                    {
-                        towers.cooldown--;
-                    }
+                    chances = 20;
                 }
             }
-            
-            foreach (Enemy enemy in allEnemy)
-            {
-                enemy.Move();
-                if(enemy.posX - mapOffsetX > Resources.difficultée_3.Width)
-                {
-                    Lost = true;
-                }
-            }
-            DrawEnemy = true;
-            this.Invalidate();
-            DrawEnemy = false;
+            executeTick++;
+
             if (Lost)
             {
                 coordonnée.Text = "lost";
+                gameTickTimer.Stop(); // Arrête le jeu si perdu
             }
+
+            // On demande simplement de redessiner l'écran à chaque tick
+            this.Invalidate();
         }
 
 
@@ -128,7 +176,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left && !orderfromtower)
+            if (e.Button == MouseButtons.Right && !orderfromtower)
             {
                 isPanning = true;
                 mouseStartPos = e.Location;
@@ -150,28 +198,17 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 mapOffsetY += deltaY;
 
                 mouseStartPos = e.Location;
-                
-                foreach (Towers towers in allTowers)
-                {
-                    towers.posX = towers.posX + deltaX;
-                    towers.posY = towers.posY + deltaY;
-                }
-                foreach (Enemy enemy in allEnemy)
-                {
-                    enemy.posX = enemy.posX + deltaX;
-                    enemy.posY = enemy.posY + deltaY;
-                }
-                this.Invalidate();
             }
+
             // Cas B : On déplace l'ombre de la tour
-            else if (orderfromtower)
+            if (orderfromtower)
             {
+                ShadowBEnable = true;
                 Point clientCursorPos = this.PointToClient(Cursor.Position);
                 casecursX = (clientCursorPos.X - (mapOffsetX % TAILLECASESX)) / TAILLECASESX;
                 casecursY = (clientCursorPos.Y - (mapOffsetY % TAILLECASESY)) / TAILLECASESY;
-                shadow_button.Location = new Point(Convert.ToInt32(Math.Floor(casecursX)) * TAILLECASESX + (mapOffsetX % TAILLECASESX),Convert.ToInt32(Math.Floor(casecursY)) * TAILLECASESY + (mapOffsetY % TAILLECASESY));
-                this.Invalidate();
-                
+                shadowButtonLocationX = Convert.ToInt32(Math.Floor(casecursX)) * TAILLECASESX + (mapOffsetX % TAILLECASESX);
+                shadowButtonLocationY = Convert.ToInt32(Math.Floor(casecursY)) * TAILLECASESY + (mapOffsetY % TAILLECASESY);
             }
         }
 
@@ -181,52 +218,76 @@ namespace test_projet_P_Prod_RRT_modif_ia
             base.OnMouseUp(e);
             if (e.Button == MouseButtons.Left)
             {
-                if (isPanning)
-                {
-                    isPanning = false;
-                }
-
                 // Si on était en train de placer une tour, on valide le dépôt au relâchement
                 if (orderfromtower)
                 {
                     bool onBadPoint = false;
                     foreach (Point point in badPoints)
                     {
-                        if (point.X == shadow_button.Location.X - mapOffsetX && point.Y == shadow_button.Location.Y - mapOffsetY)
+                        if (point.X == shadowButtonLocationX - mapOffsetX && point.Y == shadowButtonLocationY - mapOffsetY)
                         {
                             onBadPoint = true;
                             break;
                         }
                     }
-                    if (shadow_button.Location.X < mapOffsetX || shadow_button.Location.Y < mapOffsetY || shadow_button.Location.X > mapOffsetX + Resources.difficultée_3.Width - 1 || shadow_button.Location.Y > mapOffsetY + Resources.difficultée_3.Height - 1 || onBadPoint)
-                    {
-                        this.Controls.Remove(shadow_button);
-                        orderfromtower = false;
-                    }
+                    if (shadowButtonLocationX < mapOffsetX || shadowButtonLocationY < mapOffsetY || shadowButtonLocationX > mapOffsetX + tailleMapX - 1 || shadowButtonLocationY > mapOffsetY + tailleMapY - 1 || onBadPoint)
+                    { }
                     else
                     {
                         bool occupiedpos = false;
                         foreach (Towers towers1 in allTowers)
                         {
-                            if (towers1.posX == shadow_button.Location.X && towers1.posY == shadow_button.Location.Y)
+                            if (towers1.posX == shadowButtonLocationX && towers1.posY == shadowButtonLocationY)
                             {
                                 occupiedpos = true;
-                                this.Controls.Remove(shadow_button);
                                 orderfromtower = false;
                             }
                         }
+
                         if (!occupiedpos)
                         {
-                            Towers towers = new Towers(5, 1, 50, TAILLECASESX, TAILLECASESY);
-                            towers.posX = shadow_button.Location.X;
-                            towers.posY = shadow_button.Location.Y;
-                            this.allTowers.Add(towers);
-
-                            this.Controls.Remove(shadow_button);
+                            switch(orderingButton)
+                            {
+                                case 1:
+                                    Towers towers1 = new Towers(200, 1, 20, TAILLECASESX, TAILLECASESY, orderingButton, 3);
+                                    towers1.posX = shadowButtonLocationX - mapOffsetX;
+                                    towers1.posY = shadowButtonLocationY - mapOffsetY;
+                                    this.allTowers.Add(towers1);
+                                    break;
+                                case 2:
+                                    Towers towers2 = new Towers(500, 2, 60, TAILLECASESX, TAILLECASESY, orderingButton, 30);
+                                    towers2.posX = shadowButtonLocationX - mapOffsetX;
+                                    towers2.posY = shadowButtonLocationY - mapOffsetY;
+                                    this.allTowers.Add(towers2);
+                                    break;
+                                    
+                            }
+                            
                             orderfromtower = false;
+                        }
+                        else if(orderingButton == 3)
+                        {
+                            foreach (Towers towers in this.allTowers)
+                            {
+                                if (shadowButtonLocationX == towers.posX && shadowButtonLocationY == towers.posY)
+                                {
+                                    allTowers.Remove(towers);
+                                }
+                                break;
+                            }
                         }
 
                     }
+                    ShadowBEnable = false;
+                    orderfromtower = false;
+                }
+            }
+            
+            if (e.Button == MouseButtons.Right)
+            {
+                if (isPanning)
+                {
+                    isPanning = false;
                 }
             }
         }
@@ -235,47 +296,75 @@ namespace test_projet_P_Prod_RRT_modif_ia
         // 4. Dessin de la carte
         protected override void OnPaint(PaintEventArgs e)
         {
-            if (!DrawEnemy)
-            {
-                base.OnPaint(e);
-                Graphics g = e.Graphics;
-
-                if (orderfromtower)
-                {
-                    // Si on place une tour, on garde le fond statique à sa dernière position
-                    
-                    g.DrawImage(Resources.difficultée_3, currentlocation_X, currentlocation_Y);
-                    foreach (Towers towers in allTowers)
-                    {
-                        g.FillRectangle(Brushes.Blue, towers.posX, towers.posY, towers.width, towers.height);
-                    }
-                }
-                else
-                {
-                    currentlocation_X = mapOffsetX;
-                    currentlocation_Y = mapOffsetY;
-
-                    g.DrawImage(Resources.difficultée_3, currentlocation_X, currentlocation_Y);
-                    foreach (Towers towers in allTowers)
-                    {
-                        g.FillRectangle(Brushes.Blue, towers.posX, towers.posY, towers.width, towers.height);
-                    }
-                    //coordonnée.Text = Convert.ToString("X : " + mapOffsetX + "  Y : " + mapOffsetY);
-                    coordonnée.Location = new Point(10, 10);
-                }
-            }
-
-            PaintEnemy(e);
-        }
-
-        private void PaintEnemy(PaintEventArgs e)
-        {
             base.OnPaint(e);
             Graphics g = e.Graphics;
 
+            // 1. Dessiner le fond
+            currentlocation_X = mapOffsetX;
+            currentlocation_Y = mapOffsetY;
+            g.DrawImage(Resources.difficultée_3, currentlocation_X, currentlocation_Y);
+            if(ShadowBEnable)
+            g.FillRectangle(whiteTranspa, shadowButtonLocationX, shadowButtonLocationY, TAILLECASESX, TAILLECASESY);
+            // 2. Dessiner les tours (Position Monde + Offset de la map)
+            foreach (Towers towers in allTowers)
+            {
+                switch (towers.type)
+                {
+                    case 1:
+                        g.FillRectangle(Brushes.Blue, towers.posX + mapOffsetX, towers.posY + mapOffsetY, towers.width, towers.height);
+                        break;
+                    case 2:
+                        g.FillRectangle(Brushes.Green, towers.posX + mapOffsetX, towers.posY + mapOffsetY, towers.width, towers.height);
+                        break;
+                }
+
+                if (towers.hasShot)
+                {
+                    int tireX = towers.posX + mapOffsetX + towers.width/2;
+                    int tireY = towers.posY + mapOffsetY + towers.height/2;
+                    if (towers.animationTimeLeft > 0)
+                    {
+                        switch (towers.type)
+                        {
+                            case 1:
+                                Pen pen = new Pen(Brushes.Red, 2);
+                                g.DrawLine(pen, tireX, tireY, towers.posXEnemy + mapOffsetX + tailleEnemyX / 2, towers.posYEnemy + mapOffsetY + tailleEnemyY / 2);
+                                break;
+                            case 2:
+                                Pen pen1 = new Pen(Brushes.Green, 2);
+                                g.DrawLine(pen1, tireX, tireY, towers.posXEnemy + mapOffsetX + tailleEnemyX / 2, towers.posYEnemy + mapOffsetY + tailleEnemyY / 2);
+                                break;
+                        }
+
+                        towers.animationTimeLeft--;
+                    }
+                    else
+                    {
+                        towers.animationTimeLeft = towers.animationTime;
+                        towers.posYEnemy = 0;
+                        towers.posXEnemy = 0;
+                        towers.hasShot = false;
+                    }
+                }
+                //TODO cooldown show
+            }
+
+            // 3. Dessiner les ennemis (Position Monde + Offset de la map)
             foreach (Enemy enemy in allEnemy)
             {
-                g.DrawImage(Resources.Enemy_1, enemy.posX, enemy.posY);
+                switch(enemy.type)
+                {
+                    case 1:
+                        g.DrawImage(Resources.Enemy_1, enemy.posX + mapOffsetX, enemy.posY + mapOffsetY);
+                        break;
+                    case 2:
+                        g.DrawImage(Resources.Enemy_2, enemy.posX + mapOffsetX, enemy.posY + mapOffsetY);
+                        break;
+                    case 3:
+                        g.DrawImage(Resources.Enemy_3, enemy.posX + mapOffsetX, enemy.posY + mapOffsetY);
+                        break;
+                }
+                
             }
         }
 
@@ -286,6 +375,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
             if (e.Button == MouseButtons.Left)
             {
                 orderfromtower = true;
+                ShadowBEnable = true;
+                Button button = (Button)sender;
+                orderingButton = Convert.ToInt32(button.Tag);
 
                 // ASTUCE CRUCIALE : On force le bouton à relâcher la souris.
                 // Ainsi, c'est la Form qui va récupérer le MouseMove et le MouseUp.
@@ -295,9 +387,8 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 Point clientCursorPos = this.PointToClient(Cursor.Position);
 
                 // Positionne l'ombre instantanément sous la souris
-                shadow_button.Location = new Point(clientCursorPos.X - (shadow_button.Width / 2), clientCursorPos.Y - (shadow_button.Height / 2));
-                shadow_button.BringToFront();
-                this.Controls.Add(shadow_button);
+                shadowButtonLocationX = clientCursorPos.X - (TAILLECASESX / 2);
+                shadowButtonLocationY = clientCursorPos.Y - (TAILLECASESY / 2);
                 
             }
         }
@@ -306,21 +397,35 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             if (e.Button == MouseButtons.Left)
             {
-                NewEnemy();
+                Button button = (Button)sender;
+                
+                NewEnemy(Convert.ToInt32(button.Tag));
             }
         }
 
-        private void NewEnemy()
+        private void NewEnemy(int type)
         {
-            Enemy enemy = new Enemy(2, 5);
-            enemy.posX = startPath.X + mapOffsetX;
-            enemy.posY = startPath.Y + mapOffsetY;
+            Enemy enemy = new Enemy(1, 1, type);
+            switch(type)
+            {
+                case 1:
+                    enemy.hp = 1;
+                    enemy.speed = 2;
+                    break;
+
+                case 2:
+                    enemy.hp = 2;
+                    enemy.speed = 3;
+                    break;
+                case 3:
+                    enemy.hp = 5;
+                    enemy.speed = 1;
+                    break;
+                
+            }
+            enemy.posX = startPath.X;
+            enemy.posY = startPath.Y - Random_helper.Random(10, 90);
             this.allEnemy.Add(enemy);
-        }
-        
-        public void EnemyISDead(Enemy enemy)
-        {
-            this.allEnemy.Remove(enemy);
         }
 
         private void TowerChoose(Towers towers)
@@ -328,13 +433,20 @@ namespace test_projet_P_Prod_RRT_modif_ia
             if (allEnemy.Count != 0)
             {
                 int enemychosen = Helper.Random_helper.Random(0, allEnemy.Count);
-
-                bool isDead = towers.TowerShoot(allEnemy[enemychosen]);
-                if (isDead)
+                Enemy tempEnemy = allEnemy[enemychosen];
+                double test = Math.Sqrt(Math.Pow(towers.posX - tempEnemy.posX, 2) + Math.Pow(towers.posY - tempEnemy.posY, 2));
+                if (Math.Sqrt(Math.Pow(towers.posX - tempEnemy.posX,2) + Math.Pow(towers.posY - tempEnemy.posY, 2)) <= towers._range)
                 {
-                    EnemyISDead(allEnemy[enemychosen]);
+                    tempEnemy.hp -= towers._degat;
+                    if (tempEnemy.hp <= 0)
+                    {
+                        this.allEnemy.Remove(tempEnemy);
+                    }
+                    towers.currentcooldown = towers.basecooldown;
+                    towers.hasShot = true;
+                    towers.posXEnemy = tempEnemy.posX;
+                    towers.posYEnemy = tempEnemy.posY;
                 }
-
             }
         }
         
