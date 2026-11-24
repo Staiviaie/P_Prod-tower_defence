@@ -46,6 +46,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Map_3.cs" />
     <Compile Include="Enemy.cs" />
     <Compile Include="Helper\Random_helper.cs" />
     <Compile Include="map.cs">

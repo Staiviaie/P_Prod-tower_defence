@@ -34,7 +34,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private bool orderfromtower = false;
         private bool Lost = false;
         private bool ShadowBEnable = false;
-        private bool destroy = false;
+        private bool Pause = false;
 
         private int currentlocation_X;
         private int currentlocation_Y;
@@ -58,6 +58,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private Button buttontour1 = new Button();
         private Button buttontour2 = new Button();
         private Button buttonDestroy = new Button();
+        private Button buttonPause = new Button();
         private Label coordonnée = new Label();
 
         private Point startPath = new Point(0,Resources.difficultée_3.Height / 2);
@@ -105,68 +106,78 @@ namespace test_projet_P_Prod_RRT_modif_ia
             buttonDestroy.MouseDown += Button_pressed;
             buttonDestroy.Tag = 3;
             this.Controls.Add(buttonDestroy);
+
+            buttonPause.Text = "Pause";
+            buttonPause.Location = new Point(TAILLESCREENX - 100, 50);
+            buttonPause.Height = 30;
+            buttonPause.MouseDown += ButtonPause;
+            this.Controls.Add(buttonPause);
         }
 
         private void GameTick_Execute(object sender, EventArgs e)
         {
-            if (executeTick >= 3)
+            if (!Pause)
             {
-                foreach (Towers towers in allTowers)
+                if (executeTick >= 3)
                 {
-                    if (towers.currentcooldown <= 0)
+                    foreach (Towers towers in allTowers)
                     {
-                        TowerChoose(towers);
+                        if (towers.currentcooldown <= 0)
+                        {
+                            TowerChoose(towers);
+                        }
+                        else
+                        {
+                            towers.currentcooldown--;
+                        }
+                    }
+
+                    foreach (Enemy enemy in allEnemy)
+                    {
+                        enemy.Move();
+                        if (enemy.posX > tailleMapX)
+                        {
+                            Lost = true;
+                        }
+                    }
+                    executeTick = 0;
+
+
+                    switch (Random_helper.Random(0, chances))
+                    {
+                        case 1:
+                            if (nbEnemy1 != 0)
+                            { NewEnemy(1); nbEnemy1--; }
+                            break;
+                        case 2:
+                            if (nbEnemy2 != 0)
+                            { NewEnemy(2); nbEnemy2--; }
+                            break;
+                        case 3:
+                            if (nbEnemy3 != 0)
+                            { NewEnemy(3); nbEnemy3--; }
+                            break;
+                    }
+                    if (nbEnemy1 + nbEnemy2 + nbEnemy3 < 100 && nbEnemy1 + nbEnemy2 + nbEnemy3 > 40)
+                    {
+                        chances = 4;
                     }
                     else
                     {
-                        towers.currentcooldown--;
+                        chances = 20;
                     }
                 }
+                executeTick++;
 
-                foreach (Enemy enemy in allEnemy)
+                if (Lost)
                 {
-                    enemy.Move();
-                    if (enemy.posX > tailleMapX)
-                    {
-                        Lost = true;
-                    }
+                    coordonnée.Text = "lost";
+                    gameTickTimer.Stop(); // Arrête le jeu si perdu
                 }
-                executeTick = 0;
 
+                // On demande simplement de redessiner l'écran à chaque tick
                 
-                switch(Random_helper.Random(0, chances))
-                {
-                    case 1:
-                        if (nbEnemy1 != 0)
-                        { NewEnemy(1); nbEnemy1--; }
-                        break;
-                    case 2:
-                        if(nbEnemy2 != 0)
-                        { NewEnemy(2); nbEnemy2--;}
-                        break;
-                    case 3:
-                        if (nbEnemy3 != 0)
-                        { NewEnemy(3); nbEnemy3--; }
-                        break;
-                }
-                if(nbEnemy1 + nbEnemy2  + nbEnemy3 < 100 && nbEnemy1 + nbEnemy2 + nbEnemy3 > 40)
-                {
-                    chances = 4;
-                }
-                else
-                {
-                    chances = 20;
-                }
             }
-            executeTick++;
-
-            if (Lost)
-            {
-                coordonnée.Text = "lost";
-                gameTickTimer.Stop(); // Arrête le jeu si perdu
-            }
-
-            // On demande simplement de redessiner l'écran à chaque tick
             this.Invalidate();
         }
 
@@ -237,10 +248,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
                         bool occupiedpos = false;
                         foreach (Towers towers1 in allTowers)
                         {
-                            if (towers1.posX == shadowButtonLocationX && towers1.posY == shadowButtonLocationY)
+                            if (towers1.posX == shadowButtonLocationX - mapOffsetX && towers1.posY == shadowButtonLocationY - mapOffsetY)
                             {
                                 occupiedpos = true;
-                                orderfromtower = false;
                             }
                         }
 
@@ -262,18 +272,17 @@ namespace test_projet_P_Prod_RRT_modif_ia
                                     break;
                                     
                             }
-                            
-                            orderfromtower = false;
                         }
                         else if(orderingButton == 3)
                         {
                             foreach (Towers towers in this.allTowers)
                             {
-                                if (shadowButtonLocationX == towers.posX && shadowButtonLocationY == towers.posY)
+                                if (shadowButtonLocationX - mapOffsetX == towers.posX && shadowButtonLocationY - mapOffsetY == towers.posY)
                                 {
                                     allTowers.Remove(towers);
+                                    break;
                                 }
-                                break;
+                                
                             }
                         }
 
@@ -393,6 +402,10 @@ namespace test_projet_P_Prod_RRT_modif_ia
             }
         }
 
+        private void ButtonPause(object sender, MouseEventArgs e)
+        {
+            Pause = !Pause;
+        }
         private void Button_enemy(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
@@ -405,7 +418,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         private void NewEnemy(int type)
         {
-            Enemy enemy = new Enemy(1, 1, type);
+            Enemy enemy = new Enemy(1, 1, type, Map_3.ChoosePath());
             switch(type)
             {
                 case 1:
@@ -424,7 +437,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 
             }
             enemy.posX = startPath.X;
-            enemy.posY = startPath.Y - Random_helper.Random(10, 90);
+            enemy.posY = startPath.Y - Random_helper.Random(20, 90);
             this.allEnemy.Add(enemy);
         }
 

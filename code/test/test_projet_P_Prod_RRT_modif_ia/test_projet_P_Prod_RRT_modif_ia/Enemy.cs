@@ -18,17 +18,88 @@ namespace test_projet_P_Prod_RRT_modif_ia
         public int posX;
         public int posY;
         public int type { get; private set; }
+        private int CurrentMovement = 0;
+        private bool DirectionX = true;
+        List<int> Path = new List<int>();
 
-        public Enemy(int hp, int speed, int type)
+        public Enemy(int hp, int speed, int type, List<int> Movement)
         {
             this.hp = hp;
             this.speed = speed;
             this.type = type;
+            foreach (int movement in Movement)
+            {
+                Path.Add(movement);
+            }
+            Path[0] += Helper.Random_helper.Random(0, 60);
         }
         public void Move()
         {
-            //TODO move path (random + up down depending position etc..)
-            posX += speed;
+            if (Path[CurrentMovement] == 0)
+            {
+                CurrentMovement++;
+                DirectionX = !DirectionX;
+            }
+            else if(DirectionX)
+            {
+                if (Path[CurrentMovement] >= 1)
+                {
+                    if (Path[CurrentMovement] - speed < 0)
+                    {
+                        posX += Path[CurrentMovement];
+                        Path[CurrentMovement] = 0;
+                    }
+                    else
+                    {
+                        posX += speed;
+                        Path[CurrentMovement] -= speed;
+                    }
+                }
+                else
+                {
+                    if (Path[CurrentMovement] + speed > 0)
+                    {
+                        posX -= Path[CurrentMovement];
+                        Path[CurrentMovement] = 0;
+                    }
+                    else
+                    {
+                        posX -= speed;
+                        Path[CurrentMovement] += speed;
+                    }
+                }
+            }
+            else
+            {
+                
+                if (Path[CurrentMovement] >= 1)
+                {   
+                    if (Path[CurrentMovement] - speed < 0)
+                    {
+                        posY += Path[CurrentMovement];
+                        Path[CurrentMovement] = 0;
+                    }
+                    else
+                    {
+                        posY += speed;
+                        Path[CurrentMovement] -= speed;
+                    }
+                        
+                }
+                else
+                {
+                    if (Path[CurrentMovement] + speed > 0)
+                    {
+                        posY -= Path[CurrentMovement];
+                        Path[CurrentMovement] = 0;
+                    }
+                    else
+                    {
+                        posY -= speed;
+                        Path[CurrentMovement] += speed;
+                    }
+                }
+            }
         }
     }
 }
