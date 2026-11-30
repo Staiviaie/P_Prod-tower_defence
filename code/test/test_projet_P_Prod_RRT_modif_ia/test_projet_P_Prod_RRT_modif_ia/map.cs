@@ -34,6 +34,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private bool orderfromtower = false;
         private bool ShadowBEnable = false;
         private bool Pause = false;
+        private bool hasLost = false;
 
         private int currentlocation_X;
         private int currentlocation_Y;
@@ -187,8 +188,14 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
                     if (lifeLeft <= 0)
                     {
-                        MessageBox.Show("Vous avez perdu");
-                        gameTickTimer.Stop(); // Arrête le jeu si perdu
+                        if(hasLost == false)
+                        {
+                            hasLost = true;
+                            gameTickTimer.Stop(); // Arrête le jeu si perdu
+                            MessageBox.Show("Vous avez perdu");
+                            
+                        }
+                        
                     }
                     Gold++;
                 }
@@ -316,6 +323,15 @@ namespace test_projet_P_Prod_RRT_modif_ia
                             {
                                 if (shadowButtonLocationX - mapOffsetX == towers.posX && shadowButtonLocationY - mapOffsetY == towers.posY)
                                 {
+                                    switch(towers.type)
+                                    {
+                                        case 1:
+                                            Gold += 50;
+                                            break;
+                                        case 2:
+                                            Gold += 150;
+                                            break;
+                                    }
                                     allTowers.Remove(towers);
                                     break;
                                 }
@@ -395,10 +411,10 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 switch (towers.type)
                 {
                     case 1:
-                        g.FillRectangle(Brushes.Blue, towers.posX + mapOffsetX, towers.posY + mapOffsetY, towers.width, towers.height);
+                        g.DrawImage(Resources.Tower_1, towers.posX + mapOffsetX, towers.posY + mapOffsetY, towers.width, towers.height);
                         break;
                     case 2:
-                        g.FillRectangle(Brushes.Green, towers.posX + mapOffsetX, towers.posY + mapOffsetY, towers.width, towers.height);
+                        g.DrawImage(Resources.Tower_2, towers.posX + mapOffsetX, towers.posY + mapOffsetY, towers.width, towers.height);
                         break;
                 }
 
@@ -430,7 +446,8 @@ namespace test_projet_P_Prod_RRT_modif_ia
                         towers.hasShot = false;
                     }
                 }
-                //TODO cooldown show
+                using (Font cooldownFont = new Font("Arial", 12f, FontStyle.Regular, GraphicsUnit.Pixel))
+                    g.DrawString($"{towers.currentcooldown}", cooldownFont, Brushes.Black, new Point(towers.posX, towers.posY));
             }
 
             // 3. Dessiner les ennemis (Position Monde + Offset de la map)
@@ -450,7 +467,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 }
             }
             using (Font infoFont = new Font("Arial", 24f, FontStyle.Bold, GraphicsUnit.Pixel))
-            g.DrawString($"Lifes : {lifeLeft} \tPoints : {totalPoints} \tGold : {Gold}\t{fpsText} \tMy FPS : {FPS}", infoFont, Brushes.Black, new Point(0, 0));
+                g.DrawString($"Lifes : {lifeLeft} \tPoints : {totalPoints} \tGold : {Gold}\t{fpsText} \tMy FPS : {FPS}", infoFont, Brushes.Black, new Point(0, 0));
         }
 
 
@@ -472,6 +489,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
                     case 2:
                         orderingButton = 2;
                         towerPrice = 300;
+                        break;
+                    case 3:
+                        orderingButton = 3;
                         break;
                 }
 
@@ -540,7 +560,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
             {
                 int enemychosen = Random_helper.Random(0, allEnemy.Count);
                 Enemy enemy = allEnemy[enemychosen];
-                if (Math.Sqrt(Math.Pow(towers.posX + 50 - (enemy.posX + tailleEnemyX/2),2) + Math.Pow(towers.posY + 50 - (enemy.posY + tailleEnemyY/2), 2)) <= towers._range)
+                if (Math.Sqrt(Math.Pow(towers.posX + 50 - (enemy.posX + tailleEnemyX / 2), 2) + Math.Pow(towers.posY + 50 - (enemy.posY + tailleEnemyY / 2), 2)) <= towers._range)
                 {
                     enemy.hp -= towers._degat;
                     if (enemy.hp <= 0)

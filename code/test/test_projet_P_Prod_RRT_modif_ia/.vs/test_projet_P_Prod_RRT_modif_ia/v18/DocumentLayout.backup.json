@@ -7,8 +7,8 @@
       "RelativeMoniker": "D:0:0:{1482CCD5-1183-4A7D-9BC4-24CC9FD3FE94}|test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia.csproj|solutionrelative:test_projet_p_prod_rrt_modif_ia\\map.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{1482CCD5-1183-4A7D-9BC4-24CC9FD3FE94}|test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia.csproj|E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_p_prod_rrt_modif_ia\\map.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{1482CCD5-1183-4A7D-9BC4-24CC9FD3FE94}|test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia.csproj|solutionrelative:test_projet_p_prod_rrt_modif_ia\\map.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+      "AbsoluteMoniker": "D:0:0:{1482CCD5-1183-4A7D-9BC4-24CC9FD3FE94}|test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia.csproj|E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_p_prod_rrt_modif_ia\\properties\\resources.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}",
+      "RelativeMoniker": "D:0:0:{1482CCD5-1183-4A7D-9BC4-24CC9FD3FE94}|test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia.csproj|solutionrelative:test_projet_p_prod_rrt_modif_ia\\properties\\resources.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}"
     }
   ],
   "DocumentGroupContainers": [
@@ -18,8 +18,19 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Resources.resx",
+              "DocumentMoniker": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\Properties\\Resources.resx",
+              "RelativeDocumentMoniker": "test_projet_P_Prod_RRT_modif_ia\\Properties\\Resources.resx",
+              "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\Properties\\Resources.resx",
+              "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\Properties\\Resources.resx",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
+              "WhenOpened": "2026-11-30T17:10:32.25Z"
+            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
@@ -28,21 +39,10 @@
               "RelativeDocumentMoniker": "test_projet_P_Prod_RRT_modif_ia\\map.cs",
               "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs",
               "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\map.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAIAAAAAAAAAA==",
+              "ViewState": "AgIAABUCAAAAAAAAAAAuwD8CAAARAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-09-28T18:49:11.713Z",
               "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "map.cs [Design]",
-              "DocumentMoniker": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs",
-              "RelativeDocumentMoniker": "test_projet_P_Prod_RRT_modif_ia\\map.cs",
-              "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs [Design]",
-              "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\map.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T18:49:12.016Z"
             }
           ]
         }
