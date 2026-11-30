@@ -32,7 +32,6 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private int mapOffsetY;
 
         private bool orderfromtower = false;
-        private bool Lost = false;
         private bool ShadowBEnable = false;
         private bool Pause = false;
 
@@ -49,17 +48,26 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private int nbEnemy1 = 100;
         private int nbEnemy2 = 60;
         private int nbEnemy3 = 40;
-        int chances = 20;
-        int orderingButton = 0;
+        private int chances = 20;
+        private int orderingButton = 0;
+        private int lifeLeft = 3;
+        private int totalPoints = 0;
+        private int enemyNb = 0;
+        private int Gold = Map_3.startGold;
+        private int towerPrice;
+        private int FPS;
 
         private double casecursX;
         private double casecursY;
+
+        private double _currentFps = 0;
+        private int _frameCount = 0;
+        private Stopwatch _stopwatch = new Stopwatch();
 
         private Button buttontour1 = new Button();
         private Button buttontour2 = new Button();
         private Button buttonDestroy = new Button();
         private Button buttonPause = new Button();
-        private Label coordonnée = new Label();
 
         private Point startPath = new Point(0,Resources.difficultée_3.Height / 2);
 
@@ -67,7 +75,8 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         List<Enemy> allEnemy = new List<Enemy>();
         List<Towers> allTowers = new List<Towers>();
-        List<Point> badPoints = new List<Point>() {new Point(100,200), new Point(0,0), new Point(100, 100), new Point(100, 0), new Point(0, 100), new Point(0, 400), new Point(100, 400), new Point(200, 400), new Point(300, 400), new Point(300, 300), new Point(300, 500), new Point(300, 200), new Point(300, 600), new Point(300, 700), new Point(300, 100), new Point(400, 100), };
+        List<int> enemyEnd = new List<int>();
+        List<DateTime> Frames = new List<DateTime>();
 
         SolidBrush whiteTranspa = new SolidBrush(Color.FromArgb(128, 255, 255, 255));
 
@@ -75,6 +84,8 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             InitializeComponent();
             this.DoubleBuffered = true; 
+
+            _stopwatch.Start();
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -82,29 +93,29 @@ namespace test_projet_P_Prod_RRT_modif_ia
             this.ClientSize = new System.Drawing.Size(TAILLESCREENX, TAILLESCREENY);
             
             //Timer pour les ticks
-            gameTickTimer.Interval = 20; // ~60 FPS
+            gameTickTimer.Interval = 8; // ~60 FPS
             gameTickTimer.Tick += GameTick_Execute;
             gameTickTimer.Start();
 
-            coordonnée.BackColor = Color.LightBlue;
-            this.Controls.Add(coordonnée);
-
-            buttontour1.Text = "Tour 1";
+            buttontour1.Text = "Tour 1\n100 Gold";
             buttontour1.Location = new Point(LOCABUTTON1_X, LOCABUTTON1_Y);
             buttontour1.MouseDown += Button_pressed;
             buttontour1.Tag = 1;
+            buttontour1.Height = 40;
             this.Controls.Add(buttontour1);
 
-            buttontour2.Text = "Tour 2";
+            buttontour2.Text = "Tour 2\n300 Gold";
             buttontour2.Location = new Point(LOCABUTTON1_X + 100, LOCABUTTON1_Y);
             buttontour2.MouseDown += Button_pressed;
             buttontour2.Tag = 2;
+            buttontour2.Height = 40;
             this.Controls.Add(buttontour2);
 
-            buttonDestroy.Text = "Remove Tower";
+            buttonDestroy.Text = "Remove \nTower";
             buttonDestroy.Location = new Point(LOCABUTTON1_X + 200, LOCABUTTON1_Y);
             buttonDestroy.MouseDown += Button_pressed;
             buttonDestroy.Tag = 3;
+            buttonDestroy.Height = 40;
             this.Controls.Add(buttonDestroy);
 
             buttonPause.Text = "Pause";
@@ -118,8 +129,25 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             if (!Pause)
             {
-                if (executeTick >= 3)
+                if (executeTick >= 5)
                 {
+                    enemyNb = 0;
+                    foreach (Enemy enemy in allEnemy)
+                    {
+                        enemy.Move();
+                        if (enemy.posX > tailleMapX)
+                        {
+                            lifeLeft--;
+                            enemyEnd.Add(enemyNb);
+                        }
+                        enemyNb++;
+                    }
+                    foreach (int enemyID in enemyEnd)
+                    {
+                        allEnemy.Remove(allEnemy[enemyID]);
+                    }
+                    enemyEnd.Clear();
+
                     foreach (Towers towers in allTowers)
                     {
                         if (towers.currentcooldown <= 0)
@@ -132,14 +160,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                         }
                     }
 
-                    foreach (Enemy enemy in allEnemy)
-                    {
-                        enemy.Move();
-                        if (enemy.posX > tailleMapX)
-                        {
-                            Lost = true;
-                        }
-                    }
+                    
                     executeTick = 0;
 
 
@@ -158,22 +179,21 @@ namespace test_projet_P_Prod_RRT_modif_ia
                             { NewEnemy(3); nbEnemy3--; }
                             break;
                     }
-                    if (nbEnemy1 + nbEnemy2 + nbEnemy3 < 100 && nbEnemy1 + nbEnemy2 + nbEnemy3 > 40)
+                    if (nbEnemy1 + nbEnemy2 + nbEnemy3 < 100 && nbEnemy1 + nbEnemy2 + nbEnemy3 >= 40)
                     {
                         chances = 4;
                     }
-                    else
-                    {
-                        chances = 20;
-                    }
-                }
-                executeTick++;
+                    else if(nbEnemy1 + nbEnemy2 + nbEnemy3 < 40) chances = 20;
 
-                if (Lost)
-                {
-                    coordonnée.Text = "lost";
-                    gameTickTimer.Stop(); // Arrête le jeu si perdu
+                    if (lifeLeft <= 0)
+                    {
+                        MessageBox.Show("Vous avez perdu");
+                        gameTickTimer.Stop(); // Arrête le jeu si perdu
+                    }
+                    Gold++;
                 }
+                
+                executeTick++;
 
                 // On demande simplement de redessiner l'écran à chaque tick
                 
@@ -187,9 +207,11 @@ namespace test_projet_P_Prod_RRT_modif_ia
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Right && !orderfromtower)
+            if (e.Button == MouseButtons.Right)
             {
                 isPanning = true;
+                orderfromtower = false;
+                ShadowBEnable = false;
                 mouseStartPos = e.Location;
             }
         }
@@ -233,7 +255,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 if (orderfromtower)
                 {
                     bool onBadPoint = false;
-                    foreach (Point point in badPoints)
+                    foreach (Point point in Map_3.badPoints)
                     {
                         if (point.X == shadowButtonLocationX - mapOffsetX && point.Y == shadowButtonLocationY - mapOffsetY)
                         {
@@ -241,8 +263,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
                             break;
                         }
                     }
-                    if (shadowButtonLocationX < mapOffsetX || shadowButtonLocationY < mapOffsetY || shadowButtonLocationX > mapOffsetX + tailleMapX - 1 || shadowButtonLocationY > mapOffsetY + tailleMapY - 1 || onBadPoint)
-                    { }
+                    if (shadowButtonLocationX < mapOffsetX || shadowButtonLocationY < mapOffsetY || shadowButtonLocationX > mapOffsetX + tailleMapX - 1 || shadowButtonLocationY > mapOffsetY + tailleMapY - 1 || onBadPoint) {
+                        MessageBox.Show("Position invalide");
+                    }
                     else
                     {
                         bool occupiedpos = false;
@@ -256,24 +279,38 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
                         if (!occupiedpos)
                         {
-                            switch(orderingButton)
+                            switch (orderingButton)
                             {
                                 case 1:
-                                    Towers towers1 = new Towers(200, 1, 20, TAILLECASESX, TAILLECASESY, orderingButton, 3);
-                                    towers1.posX = shadowButtonLocationX - mapOffsetX;
-                                    towers1.posY = shadowButtonLocationY - mapOffsetY;
-                                    this.allTowers.Add(towers1);
+                                    if (Gold >= towerPrice)
+                                    {
+                                        Towers towers1 = new Towers(200, 1, 10, TAILLECASESX, TAILLECASESY, orderingButton, 3);
+                                        towers1.posX = shadowButtonLocationX - mapOffsetX;
+                                        towers1.posY = shadowButtonLocationY - mapOffsetY;
+                                        this.allTowers.Add(towers1);
+                                        Gold -= towerPrice;
+                                        towerPrice = 0;
+                                        break;
+                                    }
+                                    MessageBox.Show("Pas asser de 'Gold'");
                                     break;
                                 case 2:
-                                    Towers towers2 = new Towers(500, 2, 60, TAILLECASESX, TAILLECASESY, orderingButton, 30);
-                                    towers2.posX = shadowButtonLocationX - mapOffsetX;
-                                    towers2.posY = shadowButtonLocationY - mapOffsetY;
-                                    this.allTowers.Add(towers2);
+                                    if (Gold >= towerPrice)
+                                    {
+                                        Towers towers2 = new Towers(500, 2, 30, TAILLECASESX, TAILLECASESY, orderingButton, 30);
+                                        towers2.posX = shadowButtonLocationX - mapOffsetX;
+                                        towers2.posY = shadowButtonLocationY - mapOffsetY;
+                                        this.allTowers.Add(towers2);
+                                        Gold -= towerPrice;
+                                        towerPrice = 0;
+                                        break;
+                                    }
+                                    MessageBox.Show("Pas asser de 'Gold'");
                                     break;
-                                    
+
                             }
                         }
-                        else if(orderingButton == 3)
+                        else if (orderingButton == 3)
                         {
                             foreach (Towers towers in this.allTowers)
                             {
@@ -282,7 +319,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                                     allTowers.Remove(towers);
                                     break;
                                 }
-                                
+
                             }
                         }
 
@@ -307,10 +344,48 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             base.OnPaint(e);
             Graphics g = e.Graphics;
+            
+            DateTime dateTime = DateTime.Now;
+            Frames.Add(dateTime);
+            FPS = 0;
+            
+            for (int i = 0; i < Frames.Count; i++)
+            {
+                if (dateTime.Second - Frames[i].Second == 0)
+                {
+                     FPS++;
+                }
+                else if(dateTime.Second - Frames[i].Second == 1 || dateTime.Second - Frames[i].Second == -59)
+                {
+                    if (dateTime.Millisecond + Frames[i].Millisecond > 1000) Frames.Remove(Frames[i]);
+                    else FPS++;  
+                }
+                
+            }
+
+
+            _frameCount++;
+
+            // 2. Vérifier si 1 seconde (1000 millisecondes) s'est écoulée
+            if (_stopwatch.ElapsedMilliseconds >= 1000)
+            {
+                // Calcul précis des FPS (en tenant compte du temps exact écoulé)
+                _currentFps = _frameCount * 1000.0 / _stopwatch.ElapsedMilliseconds;
+
+                // Réinitialiser le compteur et redémarrer le chronomètre
+                _frameCount = 0;
+                _stopwatch.Restart();
+            }
+
+            // --- RENDU GRAPHIQUE ---
+            // Affiche les FPS en haut à gauche de la fenêtre
+            string fpsText = $"FPS: {_currentFps:F1}";
+
 
             // 1. Dessiner le fond
             currentlocation_X = mapOffsetX;
             currentlocation_Y = mapOffsetY;
+            
             g.DrawImage(Resources.difficultée_3, currentlocation_X, currentlocation_Y);
             if(ShadowBEnable)
             g.FillRectangle(whiteTranspa, shadowButtonLocationX, shadowButtonLocationY, TAILLECASESX, TAILLECASESY);
@@ -373,8 +448,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
                         g.DrawImage(Resources.Enemy_3, enemy.posX + mapOffsetX, enemy.posY + mapOffsetY);
                         break;
                 }
-                
             }
+            using (Font infoFont = new Font("Arial", 24f, FontStyle.Bold, GraphicsUnit.Pixel))
+            g.DrawString($"Lifes : {lifeLeft} \tPoints : {totalPoints} \tGold : {Gold}\t{fpsText} \tMy FPS : {FPS}", infoFont, Brushes.Black, new Point(0, 0));
         }
 
 
@@ -386,7 +462,18 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 orderfromtower = true;
                 ShadowBEnable = true;
                 Button button = (Button)sender;
-                orderingButton = Convert.ToInt32(button.Tag);
+                
+                switch(button.Tag)
+                {
+                    case 1:
+                        orderingButton = 1;
+                        towerPrice = 100;
+                        break;
+                    case 2:
+                        orderingButton = 2;
+                        towerPrice = 300;
+                        break;
+                }
 
                 // ASTUCE CRUCIALE : On force le bouton à relâcher la souris.
                 // Ainsi, c'est la Form qui va récupérer le MouseMove et le MouseUp.
@@ -418,26 +505,32 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         private void NewEnemy(int type)
         {
-            Enemy enemy = new Enemy(1, 1, type, Map_3.ChoosePath());
+            int hp = 0;
+            int speed = 0;
+            int value = 0;
             switch(type)
             {
                 case 1:
-                    enemy.hp = 1;
-                    enemy.speed = 2;
+                    hp = 1;
+                    speed = 2;
+                    value = 1;
                     break;
 
                 case 2:
-                    enemy.hp = 2;
-                    enemy.speed = 3;
+                    hp = 2;
+                    speed = 3;
+                    value = 2;
                     break;
                 case 3:
-                    enemy.hp = 5;
-                    enemy.speed = 1;
+                    hp = 5;
+                    speed = 1;
+                    value = 5;
                     break;
                 
             }
+            Enemy enemy = new Enemy(hp, speed, type, Map_3.ChoosePath(), value);
             enemy.posX = startPath.X;
-            enemy.posY = startPath.Y - Random_helper.Random(20, 90);
+            enemy.posY = startPath.Y - Random_helper.Random(10, 70);
             this.allEnemy.Add(enemy);
         }
 
@@ -445,20 +538,21 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             if (allEnemy.Count != 0)
             {
-                int enemychosen = Helper.Random_helper.Random(0, allEnemy.Count);
-                Enemy tempEnemy = allEnemy[enemychosen];
-                double test = Math.Sqrt(Math.Pow(towers.posX - tempEnemy.posX, 2) + Math.Pow(towers.posY - tempEnemy.posY, 2));
-                if (Math.Sqrt(Math.Pow(towers.posX - tempEnemy.posX,2) + Math.Pow(towers.posY - tempEnemy.posY, 2)) <= towers._range)
+                int enemychosen = Random_helper.Random(0, allEnemy.Count);
+                Enemy enemy = allEnemy[enemychosen];
+                if (Math.Sqrt(Math.Pow(towers.posX + 50 - (enemy.posX + tailleEnemyX/2),2) + Math.Pow(towers.posY + 50 - (enemy.posY + tailleEnemyY/2), 2)) <= towers._range)
                 {
-                    tempEnemy.hp -= towers._degat;
-                    if (tempEnemy.hp <= 0)
+                    enemy.hp -= towers._degat;
+                    if (enemy.hp <= 0)
                     {
-                        this.allEnemy.Remove(tempEnemy);
+                        Gold += enemy.value;
+                        totalPoints += enemy.value;
+                        this.allEnemy.Remove(enemy);
                     }
                     towers.currentcooldown = towers.basecooldown;
                     towers.hasShot = true;
-                    towers.posXEnemy = tempEnemy.posX;
-                    towers.posYEnemy = tempEnemy.posY;
+                    towers.posXEnemy = enemy.posX;
+                    towers.posYEnemy = enemy.posY;
                 }
             }
         }

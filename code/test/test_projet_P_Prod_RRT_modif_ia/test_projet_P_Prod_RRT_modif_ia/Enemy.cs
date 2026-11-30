@@ -18,11 +18,12 @@ namespace test_projet_P_Prod_RRT_modif_ia
         public int posX;
         public int posY;
         public int type { get; private set; }
+        public int value { get; private set; }
         private int CurrentMovement = 0;
         private bool DirectionX = true;
         List<int> Path = new List<int>();
 
-        public Enemy(int hp, int speed, int type, List<int> Movement)
+        public Enemy(int hp, int speed, int type, List<int> Movement, int value)
         {
             this.hp = hp;
             this.speed = speed;
@@ -32,6 +33,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 Path.Add(movement);
             }
             Path[0] += Helper.Random_helper.Random(0, 60);
+            this.value = value;
         }
         public void Move()
         {

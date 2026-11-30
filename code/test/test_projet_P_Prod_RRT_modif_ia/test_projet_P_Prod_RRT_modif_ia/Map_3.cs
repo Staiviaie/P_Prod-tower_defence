@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Drawing;
 using test_projet_P_Prod_RRT_modif_ia.Properties;
 
 namespace test_projet_P_Prod_RRT_modif_ia
@@ -14,7 +11,10 @@ namespace test_projet_P_Prod_RRT_modif_ia
         static int StartPath = 300;
         static int MidPath = 300;
         static int EndPath = 600;
+        static public int startGold = 500;
 
+        static public List<Point> badPoints = new List<Point>() { new Point(100, 200), new Point(0, 0), new Point(100, 100), new Point(100, 0), new Point(0, 100), new Point(0, 400), new Point(100, 400), new Point(200, 400), new Point(300, 400), new Point(300, 300), new Point(300, 500), new Point(300, 200), new Point(300, 600), new Point(300, 700), new Point(300, 100), new Point(400, 100), };
+        
         static List<int> Path1 = new List<int>() { StartPath, -300, 600, 300, MidPath, -200, 300, 100, 300, 100, EndPath };
         static List<int> Path2 = new List<int>() { StartPath, 300, 600, -300, MidPath, -200, 300, 100, 300, 100, EndPath };
         static List<int> Path3 = new List<int>() { StartPath, -300, 600, 300, MidPath, 300, 600, -300, EndPath };

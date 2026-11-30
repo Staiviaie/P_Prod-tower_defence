@@ -1,8 +1,5 @@
-Enemy :
-	- in path						1 (idea : list de direction suivant les maps. crée enemy, give offset (deja, mais a enregistrer) et apres enemy 								deplace via valeur de la liste. pour savoir si deplacement complet, variable "deplacement a faire" = valeur de 									la liste 
 Tower :
 	- skin							2
 Map :
 	- difficulty 2						3
-	- path							1
-	- add all bad spot for tower (list bad point working)	3 
+	- add all bad spot for tower (list bad point working)	3 --long list, maybe lignes?

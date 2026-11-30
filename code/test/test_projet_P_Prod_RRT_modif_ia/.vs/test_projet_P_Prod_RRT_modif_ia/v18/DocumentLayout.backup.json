@@ -26,9 +26,9 @@
               "Title": "map.cs",
               "DocumentMoniker": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs",
               "RelativeDocumentMoniker": "test_projet_P_Prod_RRT_modif_ia\\map.cs",
-              "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs*",
-              "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\map.cs*",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAArAAAAAAAAAA==",
+              "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs",
+              "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\map.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-09-28T18:49:11.713Z",
               "EditorCaption": ""
@@ -39,11 +39,10 @@
               "Title": "map.cs [Design]",
               "DocumentMoniker": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs",
               "RelativeDocumentMoniker": "test_projet_P_Prod_RRT_modif_ia\\map.cs",
-              "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs [Design]*",
-              "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\map.cs [Design]*",
+              "ToolTip": "E:\\P_Prod-tower_defence\\code\\test\\test_projet_P_Prod_RRT_modif_ia\\test_projet_P_Prod_RRT_modif_ia\\map.cs [Design]",
+              "RelativeToolTip": "test_projet_P_Prod_RRT_modif_ia\\map.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-28T18:49:12.016Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2026-09-28T18:49:12.016Z"
             }
           ]
         }
