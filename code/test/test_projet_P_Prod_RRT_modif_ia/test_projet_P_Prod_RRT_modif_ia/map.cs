@@ -81,6 +81,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         SolidBrush whiteTranspa = new SolidBrush(Color.FromArgb(128, 255, 255, 255));
 
+        private readonly Stopwatch _sw = Stopwatch.StartNew();
+        private readonly Queue<long> _frameTimes = new Queue<long>();
+
         public map()
         {
             InitializeComponent();
@@ -92,9 +95,9 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private void Form1_Load(object sender, EventArgs e)
         {
             this.ClientSize = new System.Drawing.Size(TAILLESCREENX, TAILLESCREENY);
-            
+
             //Timer pour les ticks
-            gameTickTimer.Interval = 8; // ~60 FPS
+            gameTickTimer.Interval = 12; // ~60 FPS
             gameTickTimer.Tick += GameTick_Execute;
             gameTickTimer.Start();
 
@@ -360,7 +363,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             base.OnPaint(e);
             Graphics g = e.Graphics;
-            
+
             DateTime dateTime = DateTime.Now;
             Frames.Add(dateTime);
             FPS = 0;
@@ -375,6 +378,10 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 {
                     if (dateTime.Millisecond + Frames[i].Millisecond > 1000) Frames.Remove(Frames[i]);
                     else FPS++;  
+                }
+                else
+                {
+                    Frames.Remove(Frames[i]);
                 }
                 
             }
@@ -395,7 +402,18 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
             // --- RENDU GRAPHIQUE ---
             // Affiche les FPS en haut à gauche de la fenêtre
-            string fpsText = $"FPS: {_currentFps:F1}";
+            string fpsText = $"FPS AI 1: {_currentFps:F1}";
+
+            long now = _sw.ElapsedMilliseconds;
+            _frameTimes.Enqueue(now);
+
+            // On retire proprement tout ce qui a plus de 1000 ms (1 seconde)
+            while (_frameTimes.Count > 0 && (now - _frameTimes.Peek()) > 1000)
+            {
+                _frameTimes.Dequeue();
+            }
+
+            int fpsTempsReel = _frameTimes.Count;
 
 
             // 1. Dessiner le fond
@@ -447,7 +465,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                     }
                 }
                 using (Font cooldownFont = new Font("Arial", 12f, FontStyle.Regular, GraphicsUnit.Pixel))
-                    g.DrawString($"{towers.currentcooldown}", cooldownFont, Brushes.Black, new Point(towers.posX, towers.posY));
+                    g.DrawString($"{towers.currentcooldown}", cooldownFont, Brushes.Black, new Point(towers.posX + mapOffsetX, towers.posY + mapOffsetY));
             }
 
             // 3. Dessiner les ennemis (Position Monde + Offset de la map)
@@ -467,7 +485,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
                 }
             }
             using (Font infoFont = new Font("Arial", 24f, FontStyle.Bold, GraphicsUnit.Pixel))
-                g.DrawString($"Lifes : {lifeLeft} \tPoints : {totalPoints} \tGold : {Gold}\t{fpsText} \tMy FPS : {FPS}", infoFont, Brushes.Black, new Point(0, 0));
+                g.DrawString($"Lifes : {lifeLeft} \tPoints : {totalPoints} \tGold : {Gold}\t{fpsText}\tFPS AI 2: {fpsTempsReel} \tMy FPS : {FPS}", infoFont, Brushes.Black, new Point(0, 0));
         }
 
 
@@ -558,22 +576,35 @@ namespace test_projet_P_Prod_RRT_modif_ia
         {
             if (allEnemy.Count != 0)
             {
-                int enemychosen = Random_helper.Random(0, allEnemy.Count);
-                Enemy enemy = allEnemy[enemychosen];
-                if (Math.Sqrt(Math.Pow(towers.posX + 50 - (enemy.posX + tailleEnemyX / 2), 2) + Math.Pow(towers.posY + 50 - (enemy.posY + tailleEnemyY / 2), 2)) <= towers._range)
+                List<Enemy> enemyList = new List<Enemy>();
+                
+                foreach(Enemy enemy1 in allEnemy)
                 {
-                    enemy.hp -= towers._degat;
-                    if (enemy.hp <= 0)
+                    if (Math.Sqrt(Math.Pow(towers.posX + 50 - (enemy1.posX + tailleEnemyX / 2), 2) + Math.Pow(towers.posY + 50 - (enemy1.posY + tailleEnemyY / 2), 2)) <= towers._range)
                     {
-                        Gold += enemy.value;
-                        totalPoints += enemy.value;
-                        this.allEnemy.Remove(enemy);
+                        enemyList.Add(enemy1);
                     }
-                    towers.currentcooldown = towers.basecooldown;
-                    towers.hasShot = true;
-                    towers.posXEnemy = enemy.posX;
-                    towers.posYEnemy = enemy.posY;
                 }
+                if (enemyList.Count != 0)
+                {
+                    int enemychosen = Random_helper.Random(0, enemyList.Count);
+                    Enemy enemy = enemyList[enemychosen];
+                    if (Math.Sqrt(Math.Pow(towers.posX + 50 - (enemy.posX + tailleEnemyX / 2), 2) + Math.Pow(towers.posY + 50 - (enemy.posY + tailleEnemyY / 2), 2)) <= towers._range)
+                    {
+                        enemy.hp -= towers._degat;
+                        if (enemy.hp <= 0)
+                        {
+                            Gold += enemy.value;
+                            totalPoints += enemy.value;
+                            this.allEnemy.Remove(enemy);
+                        }
+                        towers.currentcooldown = towers.basecooldown;
+                        towers.hasShot = true;
+                        towers.posXEnemy = enemy.posX;
+                        towers.posYEnemy = enemy.posY;
+                    }
+                }
+                
             }
         }
         
