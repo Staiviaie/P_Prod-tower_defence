@@ -35,6 +35,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private bool ShadowBEnable = false;
         private bool Pause = false;
         private bool hasLost = false;
+        private bool hasWon = false;
 
         private int currentlocation_X;
         private int currentlocation_Y;
@@ -164,9 +165,17 @@ namespace test_projet_P_Prod_RRT_modif_ia
                         }
                     }
 
-                    
-                    executeTick = 0;
 
+                    executeTick = 0;
+                    if (nbEnemy1 + nbEnemy2 + nbEnemy3 <= 0) {
+                        if(!hasWon)
+                        {
+                            hasWon = true;
+                            gameTickTimer.Stop();
+                            MessageBox.Show("Vous avez gagner !");
+                        }
+                        
+                    }
 
                     switch (Random_helper.Random(0, chances))
                     {
@@ -187,18 +196,20 @@ namespace test_projet_P_Prod_RRT_modif_ia
                     {
                         chances = 4;
                     }
-                    else if(nbEnemy1 + nbEnemy2 + nbEnemy3 < 40) chances = 20;
+                    else if (nbEnemy1 + nbEnemy2 + nbEnemy3 < 40) chances = 20;
+                    
+                    
 
                     if (lifeLeft <= 0)
                     {
-                        if(hasLost == false)
+                        if (!hasLost)
                         {
                             hasLost = true;
                             gameTickTimer.Stop(); // Arrête le jeu si perdu
                             MessageBox.Show("Vous avez perdu");
-                            
+
                         }
-                        
+
                     }
                     Gold++;
                 }
@@ -421,6 +432,10 @@ namespace test_projet_P_Prod_RRT_modif_ia
             currentlocation_Y = mapOffsetY;
             
             g.DrawImage(Resources.difficultée_3, currentlocation_X, currentlocation_Y);
+
+            g.DrawImage(Resources.chateau, mapOffsetX  + tailleMapX, mapOffsetY+380);
+            
+
             if(ShadowBEnable)
             g.FillRectangle(whiteTranspa, shadowButtonLocationX, shadowButtonLocationY, TAILLECASESX, TAILLECASESY);
             // 2. Dessiner les tours (Position Monde + Offset de la map)
