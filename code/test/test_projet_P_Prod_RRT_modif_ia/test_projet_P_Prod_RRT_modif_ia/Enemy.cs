@@ -1,107 +1,113 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using test_projet_P_Prod_RRT_modif_ia.Properties;
+using test_projet_P_Prod_RRT_modif_ia.Helper;
 
 namespace test_projet_P_Prod_RRT_modif_ia
 {
     public class Enemy
     {
-        public int hp {get; set;}
-        public int speed;
-        public int posX;
-        public int posY;
-        public int type { get; private set; }
-        public int value { get; private set; }
-        private int CurrentMovement = 0;
-        private bool DirectionX = true;
-        List<int> Path = new List<int>();
+        #region Properties
+        public int Hp { get; set; }
+        public int Speed { get; set; }
+        public int PosX { get; set; }
+        public int PosY { get; set; }
+        public int Type { get; private set; }
+        public int Value { get; private set; }
+        #endregion
 
-        public Enemy(int hp, int speed, int type, List<int> Movement, int value)
+        #region Private Fields
+        private int _currentMovementIndex = 0;
+        private bool _isMovingHorizontally = true;
+        private List<int> _paths = new List<int>();
+        #endregion
+
+        #region Constructor
+        public Enemy(int hp, int speed, int type, List<int> movements, int value)
         {
-            this.hp = hp;
-            this.speed = speed;
-            this.type = type;
-            foreach (int movement in Movement)
+            Hp = hp;
+            Speed = speed;
+            Type = type;
+            Value = value;
+
+            foreach (int movement in movements)
             {
-                Path.Add(movement);
+                _paths.Add(movement);
             }
-            Path[0] += Helper.Random_helper.Random(0, 60);
-            this.value = value;
+
+            if (_paths.Count > 0)
+            {
+                _paths[0] += RandomHelper.GetRandomNumber(0, 60);
+            }
         }
+        #endregion
+
+        #region Public Methods
         public void Move()
         {
-            if (Path[CurrentMovement] == 0)
+            if (_paths[_currentMovementIndex] == 0)
             {
-                CurrentMovement++;
-                DirectionX = !DirectionX;
+                _currentMovementIndex++;
+                _isMovingHorizontally = !_isMovingHorizontally;
             }
-            else if(DirectionX)
+            else if (_isMovingHorizontally)
             {
-                if (Path[CurrentMovement] >= 1)
+                if (_paths[_currentMovementIndex] >= 1)
                 {
-                    if (Path[CurrentMovement] - speed < 0)
+                    if (_paths[_currentMovementIndex] - Speed < 0)
                     {
-                        posX += Path[CurrentMovement];
-                        Path[CurrentMovement] = 0;
+                        PosX += _paths[_currentMovementIndex];
+                        _paths[_currentMovementIndex] = 0;
                     }
                     else
                     {
-                        posX += speed;
-                        Path[CurrentMovement] -= speed;
+                        PosX += Speed;
+                        _paths[_currentMovementIndex] -= Speed;
                     }
                 }
                 else
                 {
-                    if (Path[CurrentMovement] + speed > 0)
+                    if (_paths[_currentMovementIndex] + Speed > 0)
                     {
-                        posX -= Path[CurrentMovement];
-                        Path[CurrentMovement] = 0;
+                        PosX -= _paths[_currentMovementIndex];
+                        _paths[_currentMovementIndex] = 0;
                     }
                     else
                     {
-                        posX -= speed;
-                        Path[CurrentMovement] += speed;
+                        PosX -= Speed;
+                        _paths[_currentMovementIndex] += Speed;
                     }
                 }
             }
             else
             {
-                
-                if (Path[CurrentMovement] >= 1)
-                {   
-                    if (Path[CurrentMovement] - speed < 0)
+                if (_paths[_currentMovementIndex] >= 1)
+                {
+                    if (_paths[_currentMovementIndex] - Speed < 0)
                     {
-                        posY += Path[CurrentMovement];
-                        Path[CurrentMovement] = 0;
+                        PosY += _paths[_currentMovementIndex];
+                        _paths[_currentMovementIndex] = 0;
                     }
                     else
                     {
-                        posY += speed;
-                        Path[CurrentMovement] -= speed;
+                        PosY += Speed;
+                        _paths[_currentMovementIndex] -= Speed;
                     }
-                        
                 }
                 else
                 {
-                    if (Path[CurrentMovement] + speed > 0)
+                    if (_paths[_currentMovementIndex] + Speed > 0)
                     {
-                        posY -= Path[CurrentMovement];
-                        Path[CurrentMovement] = 0;
+                        PosY -= _paths[_currentMovementIndex];
+                        _paths[_currentMovementIndex] = 0;
                     }
                     else
                     {
-                        posY -= speed;
-                        Path[CurrentMovement] += speed;
+                        PosY -= Speed;
+                        _paths[_currentMovementIndex] += Speed;
                     }
                 }
             }
         }
+        #endregion
     }
 }
