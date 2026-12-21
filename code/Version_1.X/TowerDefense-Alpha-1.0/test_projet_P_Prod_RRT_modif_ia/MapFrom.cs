@@ -17,7 +17,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private const int BUTTON_TOWER1_Y = 700;
         private const int TILE_WIDTH = 100;
         private const int TILE_HEIGHT = 100;
-        private const int RESEARCH_PROB = 1;
+        private const int RESEARCH_PROB = 15;
         #endregion
 
         #region Private Fields - Game State & Map
@@ -93,13 +93,15 @@ namespace test_projet_P_Prod_RRT_modif_ia
         private Button _btnUnlockTower3 = new Button();
         private Button _btnUnlockTower4 = new Button();
 
-        private Dictionary<Control, Point> _mapButtons = new Dictionary<Control, Point>();
+        private Dictionary<Control, Point> _moveButtons = new Dictionary<Control, Point>();
+
 
         private Timer _timeGameTick = new Timer();
 
         private List<Enemy> _enemies = new List<Enemy>();
         private List<Tower> _towers = new List<Tower>();
         private List<int> _endedEnemyIndices = new List<int>();
+        private List<Button> _upgradesButtons = new List<Button>();
 
         private SolidBrush _whiteTransparentBrush = new SolidBrush(Color.FromArgb(128, 255, 255, 255));
         #endregion
@@ -232,8 +234,14 @@ namespace test_projet_P_Prod_RRT_modif_ia
             _btnUnlockTower4.MouseDown += BtnUnlockTower4;
             this.Controls.Add(_btnUnlockTower4);
 
-            _mapButtons.Add(_btnUnlockTower3, _btnUnlockTower3.Location);
-            _mapButtons.Add(_btnUnlockTower4, _btnUnlockTower4.Location);
+            _moveButtons.Add(_btnPlay, _btnPlay.Location);
+            _moveButtons.Add(_btnQuit, _btnQuit.Location);
+            _moveButtons.Add(_btnUpgrades, _btnUpgrades.Location);
+            _moveButtons.Add(_btnUnlockTower3, _btnUnlockTower3.Location);
+            _moveButtons.Add(_btnUnlockTower4, _btnUnlockTower4.Location);
+
+            _upgradesButtons.Add(_btnUnlockTower3);
+            _upgradesButtons.Add(_btnUnlockTower4);
         }
         #endregion
 
@@ -265,20 +273,16 @@ namespace test_projet_P_Prod_RRT_modif_ia
 
         private void UpdateMenu()
         {
-            // 2. Déplacer les boutons si le menu est ouvert
-            if (_upgradeMenuIsOpen)
+            foreach (var item in _moveButtons)
             {
-                foreach (var item in _mapButtons)
-                {
-                    Control bouton = item.Key;
-                    Point posInitiale = item.Value;
-                    Point nouvellePos = new Point(posInitiale.X + _mapOffsetX, posInitiale.Y + _mapOffsetY);
+                Control bouton = item.Key;
+                Point posInitiale = item.Value;
+                Point nouvellePos = new Point(posInitiale.X + _mapOffsetX, posInitiale.Y + _mapOffsetY);
 
-                    // On ne modifie Location que si le bouton a vraiment bougé (évite les redessins inutiles)
-                    if (bouton.Location != nouvellePos)
-                    {
-                        bouton.Location = nouvellePos;
-                    }
+                // On ne modifie Location que si le bouton a vraiment bougé (évite les redessins inutiles)
+                if (bouton.Location != nouvellePos)
+                {
+                    bouton.Location = nouvellePos;
                 }
             }
         }
@@ -615,7 +619,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
             {
                 using (Font upgradesFont = new Font("Arial", 24f, FontStyle.Bold, GraphicsUnit.Pixel))
                 {
-                    graphics.DrawString($"Research Points : {_researchPoints}", upgradesFont, Brushes.Black, new Point(100 + _mapOffsetX, 100 + _mapOffsetY));
+                    graphics.DrawString($"Research Points : {_researchPoints}", upgradesFont, Brushes.Black, new Point(100, 100));
                 }
             }
         }
@@ -861,6 +865,8 @@ namespace test_projet_P_Prod_RRT_modif_ia
             _btnTower4.Enabled = false;
             _btnDestroy.Enabled = false;
             _btnOptions.Enabled = false;
+            _btnUnlockTower3.Enabled = false;
+            _btnUnlockTower4.Enabled = false;
         }
 
         private void BtnCloseOptions_MouseDown(object sender, MouseEventArgs e)
@@ -874,10 +880,27 @@ namespace test_projet_P_Prod_RRT_modif_ia
             _btnTower4.Enabled = true;
             _btnDestroy.Enabled = true;
             _btnOptions.Enabled = true;
+
+            foreach (Button button in _upgradesButtons)
+            {
+                switch (button.Tag)
+                {
+                    case 1:
+                        button.Enabled = false; break;
+                    default:
+                        button.Enabled = true; break;
+                }
+            }
         }
 
         private void BtnExit_MouseDown(object sender, MouseEventArgs e)
         {
+            if (!_upgradeMenuIsOpen)
+            {
+                _mapOffsetX = 0;
+                _mapOffsetY = 0;
+            }
+
             _isMenuOpen = true;
             _OptionMenuIsOpen = false;
             _hasLost = false;
@@ -903,9 +926,6 @@ namespace test_projet_P_Prod_RRT_modif_ia
             _enemies.Clear();
             _towers.Clear();
             _endedEnemyIndices.Clear();
-
-            _mapOffsetX = 0;
-            _mapOffsetY = 0;
 
             _btnPlay.Visible = true;
             _btnExit.Visible = false;
@@ -959,14 +979,15 @@ namespace test_projet_P_Prod_RRT_modif_ia
             _mapOffsetX = 0;
             _mapOffsetY = 0;
 
-            if(!_btnUnlockTower3.Enabled) 
+            switch(_btnUnlockTower3.Tag)
             {
-                _btnTower3.Visible = true;
+                case 1:
+                    _btnTower3.Visible = true; break;
             }
-
-            if(!_btnUnlockTower4.Enabled)
+            switch (_btnUnlockTower4.Tag)
             {
-                _btnTower4.Visible = true;
+                case 1:
+                    _btnTower4.Visible = true; break;
             }
         }
 
@@ -979,6 +1000,17 @@ namespace test_projet_P_Prod_RRT_modif_ia
             _btnUnlockTower4.Visible = true;
             _btnOptions.Visible = true;
             _upgradeMenuIsOpen = true;
+            
+            foreach(Button button in _upgradesButtons)
+            {
+                switch (button.Tag)
+                {
+                    case 1:
+                        button.Enabled = false; break;
+                    default:
+                        button.Enabled = true; break;
+                }
+            }
         }
 
         private void BtnUnlockTower3(object sender, MouseEventArgs e)
@@ -987,6 +1019,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
             {
                 _btnUnlockTower3.Enabled = false;
                 _researchPoints -= Convert.ToInt32(_btnUnlockTower3.Tag);
+                _btnUnlockTower3.Tag = 1;
             }
             else MessageBox.Show("pas assez de points de recherche");
         }
@@ -997,6 +1030,7 @@ namespace test_projet_P_Prod_RRT_modif_ia
             {
                 _btnUnlockTower4.Enabled = false;
                 _researchPoints -= Convert.ToInt32(_btnUnlockTower4.Tag);
+                _btnUnlockTower4.Tag = 1;
             }
            else MessageBox.Show("pas assez de points de recherche");
         }
